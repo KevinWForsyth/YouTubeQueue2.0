@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Queue</title>
+    <link rel="stylesheet" href="queue.css">
+</head>
+<body>
+    <h1>YouTube Queue</h1>
+    <div class="dashboard">
+        <main>
+            <div class="screen">
+                <iframe id="yt-player"
+                        src="https://www.youtube.com/embed/?enablejsapi=1&autoplay=0"
+                        frameborder="0"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="autoplay; encrypted-media; fullscreen"
+                        allowfullscreen></iframe>
+            </div>
+            <form id="add-form">
+                <input id="link" placeholder="Paste a YouTube link" aria-label="YouTube link" required>
+                <button>Add</button>
+            </form>
+            <p id="message" aria-live="polite"></p>
+            <fieldset id="settings">
+                <legend>Settings</legend>
+                <label>
+                    + button sends to
+                    <select name="add_mode"><option value="top">Top</option><option value="next">Play next</option><option value="bottom">Bottom</option></select>
+                </label>
+                <label>
+                    After watching
+                    <select name="after_watch"><option value="keep">Keep</option><option value="remove">Remove</option></select>
+                </label>
+                <label>
+                    End of queue
+                    <select name="end_mode"><option value="stop">Stop</option><option value="loop">Loop</option></select>
+                </label>
+                <label>
+                    Theme
+                    <select name="theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+                </label>
+                <label><input type="checkbox" name="shuffle"> Shuffle</label>
+                <label>
+                    Volume
+                    <input type="range" name="volume" min="0" max="100" step="1">
+                </label>
+                <label>
+                    Speed
+                    <select name="speed">
+                        <option value="0.25">0.25</option>
+                        <option value="0.5">0.5</option>
+                        <option value="0.75">0.75</option>
+                        <option value="1">1</option>
+                        <option value="1.25">1.25</option>
+                        <option value="1.5">1.5</option>
+                        <option value="1.75">1.75</option>
+                        <option value="2">2</option>
+                    </select>
+                </label>
+            </fieldset>
+        </main>
+        <aside>
+            <div class="playlists">
+                <select id="playlist" aria-label="Playlist"></select>
+                <button id="new-playlist">New</button>
+                <button id="delete-playlist">Delete</button>
+            </div>
+            <div class="queue-top">
+                <h2>Queue</h2>
+                <button id="play">Play</button>
+                <button id="clear">Clear</button>
+            </div>
+            <ol id="queue"></ol>
+        </aside>
+    </div>
+    <script src="queue.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.vs/
+.venv/
+__pycache__/
+*.pyc
+*.zip
+.env
+queue.json
+NcId.txt
