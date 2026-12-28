@@ -8,7 +8,7 @@
         {
           "header": "referer",
           "operation": "set",
-          "value": "https://example.com/"
+          "value": "https://com.kforce23.ytqueue/"
         }
       ]
     },

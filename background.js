@@ -72,9 +72,15 @@ async function addToQueue(link, title) {
     const video = { video_id: id, title: title || id };
     const mode = state.settings.add_mode;
 
+    const playing = queue.videos.some(v => v.video_id === queue.current_id);
     if (mode === "top") queue.videos.unshift(video);
-    else if (mode === "next" && queue.current_id) queue.videos.splice(queue.current_index + 1, 0, video);
+    // Deleted current video: its old index is already "next"
+    else if (mode === "next" && queue.current_id) queue.videos.splice(queue.current_index + (playing ? 1 : 0), 0, video);
     else queue.videos.push(video);
+
+    // Keeps the saved index on the right spot after a top insert
+    if (playing) queue.current_index = queue.videos.findIndex(v => v.video_id === queue.current_id);
+    else if (mode === "top" && queue.current_id) queue.current_index++;
 
     await saveState(state);
     await ensureQueueTab();
