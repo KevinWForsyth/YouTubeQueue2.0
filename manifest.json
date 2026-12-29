@@ -1,29 +1,29 @@
 {
   "manifest_version": 3,
   "name": "YouTube Queue",
-  "version": "2.6",
+  "version": "4.2",
+  "minimum_chrome_version": "116",
   "description": "Queue YouTube videos and play them in one tab. No server, no tracking.",
-  "permissions": [ "storage", "tabs", "declarativeNetRequest", "declarativeNetRequestWithHostAccess" ],
-  "host_permissions": [
-    "https://www.youtube.com/*",
-    "https://www.youtube-nocookie.com/*"
-  ],
-  "declarative_net_request": {
-    "rule_resources": [
-      {
-        "id": "ytq_rules",
-        "enabled": true,
-        "path": "rules.json"
-      }
-    ]
-  },
+  "permissions": [ "storage", "declarativeNetRequestWithHostAccess", "contextMenus" ],
+  "host_permissions": [ "https://www.youtube.com/*" ],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Open queue" },
+  "commands": {
+    "play-pause": { "suggested_key": { "default": "Alt+Shift+K" }, "description": "Play or pause the queue" },
+    "next": { "suggested_key": { "default": "Alt+Shift+Period" }, "description": "Next video in the queue" },
+    "previous": { "suggested_key": { "default": "Alt+Shift+Comma" }, "description": "Previous video in the queue" }
+  },
   "content_scripts": [
     {
       "matches": [ "https://www.youtube.com/*" ],
       "js": [ "content/add-button.js" ],
       "css": [ "content/add-button.css" ]
+    },
+    {
+      "matches": [ "https://www.youtube.com/embed/*" ],
+      "js": [ "content/quality.js" ],
+      "all_frames": true,
+      "world": "MAIN"
     }
   ]
 }

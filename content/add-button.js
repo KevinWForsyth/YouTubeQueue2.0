@@ -31,6 +31,15 @@ function titleFor(link) {
     return "";
 }
 
+// Read at click time, since YouTube swaps videos without reloading
+function watchTitle() {
+    return cleanTitle(
+        document.querySelector("h1 yt-formatted-string")?.textContent
+        // The tab name can carry a notification count
+        || document.title.replace(/^\(\d+\+?\)\s*/, "").replace(/ - YouTube$/, "")
+    );
+}
+
 function makeAddButton(getLink, getTitle) {
     const button = document.createElement("button");
     button.className = "pb-add";
@@ -41,15 +50,22 @@ function makeAddButton(getLink, getTitle) {
     button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
-        chrome.runtime.sendMessage({ type: "add", link: getLink(), title: getTitle() }, result => {
-            const error = result ? result.error : "No reply";
+        // Scripted clicks don't count
+        if (!event.isTrusted) return;
+        const show = error => {
             button.dataset.state = error ? "fail" : "done";
             button.title = error || "Added";
             setTimeout(() => {
                 button.dataset.state = "add";
                 button.title = "Send to queue";
             }, 1500);
-        });
+        };
+        try {
+            chrome.runtime.sendMessage({ type: "add", link: getLink(), title: getTitle() },
+                result => show(result ? result.error : "No reply"));
+        } catch {
+            show("Add-on was updated. Reload this page");
+        }
     });
     return button;
 }
@@ -69,12 +85,13 @@ function addButtons(root = document) {
         link.append(makeAddButton(() => link.href, () => titleFor(link)));
     }
     const player = document.getElementById("movie_player");
-    if (player && location.pathname === "/watch" && !player.querySelector(".pb-add")) {
-        const title = cleanTitle(
-            document.querySelector("h1 yt-formatted-string")?.textContent
-            || document.title.replace(/ - YouTube$/, "")
-        );
-        player.append(makeAddButton(() => location.href, () => title));
+    if (!player) return;
+    const own = player.querySelector(":scope > .pb-add");
+    if (location.pathname !== "/watch") {
+        // The miniplayer's video has no address to send
+        own?.remove();
+    } else if (!own) {
+        player.append(makeAddButton(() => location.href, watchTitle));
     }
 }
 

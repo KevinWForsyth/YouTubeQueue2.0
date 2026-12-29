@@ -7,7 +7,10 @@
     <link rel="stylesheet" href="queue.css">
 </head>
 <body>
-    <h1>YouTube Queue</h1>
+    <header>
+        <h1>YouTube Queue</h1>
+        <button type="button" id="open-help" class="always">Help</button>
+    </header>
     <div class="dashboard">
         <main>
             <div class="screen">
@@ -22,7 +25,16 @@
                 <input id="link" placeholder="Paste a YouTube link" aria-label="YouTube link" required>
                 <button>Add</button>
             </form>
-            <p id="message" aria-live="polite"></p>
+            <div class="controls">
+                <button type="button" id="previous">Previous</button>
+                <button type="button" id="next">Next</button>
+                <button type="button" id="fullscreen" title="F">Full screen</button>
+                <label><input type="checkbox" id="stop-after"> Stop after this video</label>
+            </div>
+            <div class="status">
+                <p id="message" aria-live="polite"></p>
+                <button type="button" id="undo" hidden></button>
+            </div>
             <fieldset id="settings">
                 <legend>Settings</legend>
                 <label>
@@ -40,6 +52,10 @@
                 <label>
                     Theme
                     <select name="theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+                </label>
+                <label>
+                    Quality
+                    <select name="quality"><option value="max">Max</option><option value="auto">Auto</option></select>
                 </label>
                 <label><input type="checkbox" name="shuffle"> Shuffle</label>
                 <label>
@@ -59,6 +75,8 @@
                         <option value="2">2</option>
                     </select>
                 </label>
+                <button type="button" id="open-data">Cache</button>
+                <output id="timer" aria-label="Video length and time left"></output>
             </fieldset>
         </main>
         <aside>
@@ -67,14 +85,101 @@
                 <button id="new-playlist">New</button>
                 <button id="delete-playlist">Delete</button>
             </div>
+            <div class="queue-files">
+                <button type="button" id="export" title="Saves all playlists and settings to a file">Export Queue</button>
+                <button type="button" id="import" title="Replaces all playlists and settings from a file">Import Queue</button>
+                <input type="file" id="import-file" accept=".json,application/json" hidden>
+            </div>
             <div class="queue-top">
                 <h2>Queue</h2>
+                <button id="resume">Resume</button>
                 <button id="play">Play</button>
                 <button id="clear">Clear</button>
+            </div>
+            <div class="search">
+                <input type="search" id="search" placeholder="Search this queue" aria-label="Search this queue">
+                <span id="search-count" aria-live="polite"></span>
             </div>
             <ol id="queue"></ol>
         </aside>
     </div>
+    <dialog id="move-dialog" aria-labelledby="move-title">
+        <form method="dialog">
+            <h2 id="move-title"></h2>
+            <label>Playlist <select id="move-target"></select></label>
+            <div class="buttons">
+                <button value="" autofocus>Cancel</button>
+                <button value="copy" id="move-copy">Copy</button>
+                <button value="move" id="move-move">Move</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="data-dialog" aria-labelledby="data-title">
+        <h2 id="data-title">Cache</h2>
+        <h3>Safety copies</h3>
+        <p>Before the last import or restore: <span id="copy-import"></span>
+            <button type="button" id="restore-import">Restore</button></p>
+        <p>Before the last repair of damaged data: <span id="copy-repair"></span>
+            <button type="button" id="restore-repair">Restore</button></p>
+        <h3>Clear stored data</h3>
+        <p id="usage"></p>
+        <p><label><input type="checkbox" id="clear-copies"> Safety copies</label></p>
+        <p><label><input type="checkbox" id="clear-settings"> Settings (back to defaults)</label></p>
+        <p><label><input type="checkbox" id="clear-queues"> All playlists and videos</label></p>
+        <p id="erase-guard" hidden>A backup file downloads first. Type ERASE to confirm:
+            <input id="erase-word" autocomplete="off" aria-label="Type ERASE to confirm"></p>
+        <div class="buttons"><button type="button" id="clear-data" disabled>Clear selected</button></div>
+        <form method="dialog" class="buttons"><button autofocus>Close</button></form>
+    </dialog>
+    <dialog id="help-dialog" aria-labelledby="help-title">
+        <h2 id="help-title">Help</h2>
+
+        <h3>About</h3>
+        <p>YouTube Queue lines up videos and plays them in this tab. It runs inside Edge, with no server and no tracking.
+            Your queues stay on this computer. Thumbnails, titles and videos load from YouTube.</p>
+
+        <h3>Getting started</h3>
+        <ul>
+            <li>On YouTube, press the red + on a video, or right-click a YouTube link and choose "Add to YouTube Queue".</li>
+            <li>Or paste a link under the player and press Add.</li>
+            <li>Resume carries on at the saved video. Play starts from the top, or a random one with Shuffle.</li>
+            <li>Full screen (or the F key) keeps the player large from one video to the next. Press Esc to leave.</li>
+            <li>Next keeps the video you skip. "After watching: Remove" only removes videos that finish.</li>
+            <li>Click a title to play it. Drag rows, or use Up and Down, to reorder.</li>
+            <li>Move… sends a video to another playlist, or copies it there.</li>
+        </ul>
+
+        <h3>Shortcuts</h3>
+        <ul>
+            <li>Alt+Shift+K: play or pause</li>
+            <li>Alt+Shift+Period: next</li>
+            <li>Alt+Shift+Comma: previous</li>
+        </ul>
+        <p>They need the queue tab open. Change them at edge://extensions/shortcuts, for example if another add-on uses the same keys.</p>
+
+        <h3>Backups and cache</h3>
+        <p>Export Queue saves all playlists and settings to a file. Import Queue replaces them with what the file holds.
+            The Cache button restores safety copies and clears stored data.</p>
+
+        <h3>Troubleshooting</h3>
+        <ul>
+            <li><b>Error 153:</b> YouTube got no app ID it accepts. In background.js, set APP_REFERER to "https://example.com/" and reload the add-on.</li>
+            <li><b>Error 101 or 150:</b> the owner doesn't allow that video to play outside YouTube. The queue skips it.</li>
+            <li><b>Error 100:</b> the video was removed or is private.</li>
+            <li><b>No red +:</b> reload the YouTube tab, especially after updating the add-on. The miniplayer has none.</li>
+            <li><b>Next video doesn't start:</b> keep the queue tab open, check "Stop after this video" and "End of queue", then press Resume.</li>
+            <li><b>Drops out of full screen:</b> use the Full screen button instead of the one inside the player.</li>
+            <li><b>A video you picked inside the player:</b> the queue waits. Click a title to carry on.</li>
+            <li><b>Quality stays low:</b> set Quality to Max, then start the video again. Your connection can also limit it.</li>
+            <li><b>Strange page behavior:</b> press Reload on edge://extensions. To clear Edge's own cache, press Ctrl+Shift+Delete and choose cached files only. That affects all sites.</li>
+        </ul>
+
+        <form method="dialog" class="buttons"><button class="always" autofocus>Close</button></form>
+    </dialog>
+    <script src="../shared/link.js"></script>
+    <script src="../shared/store.js"></script>
     <script src="queue.js"></script>
+    <script src="controls.js"></script>
+    <script src="panels.js"></script>
 </body>
 </html>
