@@ -203,6 +203,20 @@ aside {
 
     .queue-files button {
         flex: 1;
+        white-space: nowrap;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+#delete-playlist, #undo {
+    width: 88px;
+    flex: 0 0 88px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+    .queue-files #undo {
+        flex: 0 0 88px;
     }
 
 .queue-top {

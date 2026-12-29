@@ -33,7 +33,6 @@
             </div>
             <div class="status">
                 <p id="message" aria-live="polite"></p>
-                <button type="button" id="undo" hidden></button>
             </div>
             <fieldset id="settings">
                 <legend>Settings</legend>
@@ -89,6 +88,7 @@
                 <button type="button" id="export" title="Saves all playlists and settings to a file">Export Queue</button>
                 <button type="button" id="import" title="Replaces all playlists and settings from a file">Import Queue</button>
                 <input type="file" id="import-file" accept=".json,application/json" hidden>
+                <button type="button" id="undo" disabled>Undo Delete</button>
             </div>
             <div class="queue-top">
                 <h2>Queue</h2>

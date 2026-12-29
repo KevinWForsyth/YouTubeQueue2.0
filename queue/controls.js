@@ -67,11 +67,10 @@ function showTimer() {
 let deleted = null;
 const undoButton = document.getElementById("undo");
 
-// Takes gone ({ list, at, video }), shows the Undo button
+// Takes gone ({ list, at, video }), turns the Undo button on
 function offerUndo(gone) {
     deleted = gone;
-    undoButton.hidden = false;
-    undoButton.textContent = "Undo delete";
+    undoButton.disabled = false;
     undoButton.title = gone.video.title;
 }
 
@@ -86,7 +85,10 @@ undoButton.onclick = async () => {
         if (q.current_id && q.current_id !== video.video_id && spot <= q.current_index) q.current_index++;
         if (q.current_id === video.video_id) q.current_index = spot;
     });
-    if (saved) undoButton.hidden = true;
+    if (saved) {
+        undoButton.disabled = true;
+        undoButton.title = "";
+    }
 };
 
 // The video being dragged

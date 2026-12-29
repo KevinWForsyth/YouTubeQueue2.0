@@ -75,11 +75,11 @@ def test_04_timer(ext):
 def test_05_undo_delete(ext):
     ext.put("abc", "c")
     g = ext.queue_page()
-    check(g.is_hidden("#undo"), "Undo shown before any delete")
+    check(g.is_disabled("#undo"), "Undo active before any delete")
     g.click("#queue li:nth-child(2) >> text=Delete")
     g.wait_for_timeout(500)
     press(g, "#undo", 600)
-    check(ext.titles() == ["a", "b", "c"] and g.is_hidden("#undo"), f"not restored: {ext.titles()}")
+    check(ext.titles() == ["a", "b", "c"] and g.is_disabled("#undo"), f"not restored: {ext.titles()}")
     check(ext.stored()["playlists"]["My queue"]["current_index"] == 2, "saved position drifted")
 
 
@@ -429,3 +429,20 @@ def test_20_queue_buttons_beside_playlist(ext):
         g.click("#import")
     g.click("#open-help")
     check("Export Queue" in text(g, "#help-dialog") and "Export backup" not in text(g, "#help-dialog"), "help not updated")
+
+
+def test_21_undo_under_delete(ext):
+    ext.put("abc")
+    g = ext.queue_page()
+    box = lambda i: g.locator(i).bounding_box()
+    for width, height in ((1280, 720), (700, 500), (500, 600)):
+        g.set_viewport_size({"width": width, "height": height})
+        g.wait_for_timeout(200)
+        undo, delete, imp = box("#undo"), box("#delete-playlist"), box("#import")
+        where = f"{width}x{height}: "
+        check(abs(undo["x"] - delete["x"]) < 1 and abs(undo["width"] - delete["width"]) < 1, where + "not under Delete")
+        check(abs(undo["y"] - imp["y"]) < 1 and undo["x"] > imp["x"] + imp["width"], where + "not right of Import Queue")
+    check(text(g, "#undo") == "Undo Delete", "label")
+    g.set_viewport_size({"width": 1280, "height": 720})
+    g.wait_for_timeout(200)
+    check(box("#export")["height"] < 35, "label wraps")
