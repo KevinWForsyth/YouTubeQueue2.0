@@ -381,4 +381,21 @@ dialog h3 {
 dialog p, dialog li {
     font-size: 14px;
     line-height: 1.45;
-}
+}
+
+/* Shown while the video is in the mini window */
+#mini-note {
+    margin: 0;
+    height: 100%;
+    display: grid;
+    place-content: center;
+    color: #ccc;
+}
+
+#mini-note[hidden] {
+    display: none;
+}
+
+.screen.away iframe {
+    display: none;
+}

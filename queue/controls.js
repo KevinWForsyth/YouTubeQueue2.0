@@ -215,6 +215,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
 // Full screen on our own box, so a rebuilt player stays large
 function toggleFullScreen() {
+    if (documentPictureInPicture.window) return;
     const change = document.fullscreenElement
         ? document.exitFullscreen()
         : document.querySelector(".screen").requestFullscreen();

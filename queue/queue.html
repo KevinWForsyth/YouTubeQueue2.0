@@ -20,6 +20,7 @@
                         referrerpolicy="strict-origin-when-cross-origin"
                         allow="autoplay; encrypted-media; fullscreen"
                         allowfullscreen></iframe>
+                <p id="mini-note" hidden>Playing in the picture in picture window</p>
             </div>
             <form id="add-form">
                 <input id="link" placeholder="Paste a YouTube link" aria-label="YouTube link" required>
@@ -29,6 +30,7 @@
                 <button type="button" id="previous">Previous</button>
                 <button type="button" id="next">Next</button>
                 <button type="button" id="fullscreen" title="F">Full screen</button>
+                <button type="button" id="pip">Picture in picture</button>
                 <label><input type="checkbox" id="stop-after"> Stop after this video</label>
             </div>
             <div class="status">
@@ -144,6 +146,7 @@
             <li>Or paste a link under the player and press Add.</li>
             <li>Resume carries on at the saved video. Play starts from the top, or a random one with Shuffle.</li>
             <li>Full screen (or the F key) keeps the player large from one video to the next. Press Esc to leave.</li>
+            <li>Picture in picture puts the video in a small window that stays on top. S, M and L change its size, the title bar drags it, and X brings the video back. Keep the queue tab open.</li>
             <li>Next keeps the video you skip. "After watching: Remove" only removes videos that finish.</li>
             <li>Click a title to play it. Drag rows, or use Up and Down, to reorder.</li>
             <li>Move… sends a video to another playlist, or copies it there.</li>
@@ -163,7 +166,7 @@
 
         <h3>Troubleshooting</h3>
         <ul>
-            <li><b>Error 153:</b> YouTube got no app ID it accepts. In background.js, set APP_REFERER to "https://example.com/" and reload the add-on.</li>
+            <li><b>Error 153:</b> YouTube got no app ID it accepts. Reload the add-on in edge://extensions, then reload this page.</li>
             <li><b>Error 101 or 150:</b> the owner doesn't allow that video to play outside YouTube. The queue skips it.</li>
             <li><b>Error 100:</b> the video was removed or is private.</li>
             <li><b>No red +:</b> reload the YouTube tab, especially after updating the add-on. The miniplayer has none.</li>
@@ -181,5 +184,6 @@
     <script src="queue.js"></script>
     <script src="controls.js"></script>
     <script src="panels.js"></script>
+    <script src="mini.js"></script>
 </body>
 </html>

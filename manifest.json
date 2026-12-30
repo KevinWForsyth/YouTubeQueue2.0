@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "YouTube Queue",
-  "version": "4.3",
-  "minimum_chrome_version": "116",
+  "version": "4.4",
+  "minimum_chrome_version": "121",
   "description": "Queue YouTube videos and play them in one tab. No server, no tracking.",
   "permissions": [ "storage", "declarativeNetRequestWithHostAccess", "contextMenus" ],
   "host_permissions": [ "https://www.youtube.com/*" ],

@@ -11,6 +11,7 @@ const CHOICES = {
     end_mode: ["stop", "loop"],
     theme: ["dark", "light"],
     quality: ["max", "auto"],
+    mini_size: ["small", "medium", "large"],
     speed: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 };
 
@@ -21,7 +22,7 @@ function defaultState() {
         active: "My queue",
         settings: {
             add_mode: "bottom", after_watch: "remove", end_mode: "stop", shuffle: false,
-            theme: "dark", volume: 100, speed: 1, quality: "max"
+            theme: "dark", volume: 100, speed: 1, quality: "max", mini_size: "medium"
         },
         playlists: { "My queue": { videos: [], current_id: null, current_index: 0 } }
     };

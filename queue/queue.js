@@ -10,7 +10,8 @@ let handled = false;
 
 const YT_ORIGIN = "https://www.youtube.com";
 const message = document.getElementById("message");
-const ytFrame = document.getElementById("yt-player");
+// The player in use: here, or in the mini window
+let ytFrame = document.getElementById("yt-player");
 
 // The video this tab loaded, and what sat above it
 let loadedId = null;
@@ -39,6 +40,7 @@ function warn(text) {
 // Takes reason (string), turns every control off
 function lockPage(reason) {
     stopPlayer();
+    documentPictureInPicture.window?.close();
     for (const control of document.querySelectorAll("button:not(.always), input, select")) control.disabled = true;
     message.textContent = reason;
 }
@@ -156,7 +158,11 @@ function makeButton(label, onclick) {
 
 function ytPost(payload) {
     if (!ytFrame.contentWindow) return;
-    ytFrame.contentWindow.postMessage(JSON.stringify(payload), YT_ORIGIN);
+    const text = JSON.stringify(payload);
+    // The mini window's player only listens to its own window
+    const win = ytFrame.ownerDocument.defaultView;
+    if (win !== window) win.postToPlayer?.(ytFrame, text, YT_ORIGIN);
+    else ytFrame.contentWindow.postMessage(text, YT_ORIGIN);
 }
 
 function ytCommand(func, args = "") {
@@ -219,12 +225,13 @@ function stopPlayer() {
     ytFrame.src = BLANK_PLAYER;
 }
 
-// Takes id (string), builds a fresh player
-function loadFrame(id) {
+// Takes id (string) and resume ({ at, paused }), builds a fresh player
+function loadFrame(id, { at = 0, paused = false } = {}) {
     switching = null;
     alive = false;
     frameQuality = state.settings.quality;
-    ytFrame.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=1&rel=0&ytq_quality=${frameQuality}`;
+    ytFrame.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=${paused ? 0 : 1}&rel=0&ytq_quality=${frameQuality}`
+        + (at >= 1 ? `&start=${Math.floor(at)}` : "");
 }
 
 // Takes id (string), hands it to the running player, rebuilding if no reply
@@ -408,7 +415,7 @@ async function onEnded(skipped = false, { manual = false, hold = false } = {}) {
     }
 }
 
-window.addEventListener("message", event => {
+function onPlayerMessage(event) {
     // Only our own player frame gets a say
     if (event.origin !== YT_ORIGIN || event.source !== ytFrame.contentWindow) return;
     if (!event.data || typeof event.data !== "string") return;
@@ -477,20 +484,27 @@ window.addEventListener("message", event => {
         showTimer();
         if (typeof data.info.playerState === "number") onPlayerState(data.info.playerState);
     }
-});
+}
+
+window.addEventListener("message", onPlayerMessage);
 
 // Backup ending check, ignored while paused
 setInterval(() => {
     if (!switching && playerState !== 2 && currentDuration > 0 && lastTime >= currentDuration - 0.5) finishVideo();
 }, 1000);
 
-ytFrame.addEventListener("load", () => {
-    ytListen();
-    setTimeout(() => {
+// Takes frame (iframe), greets each player it loads
+function watchFrame(frame) {
+    frame.addEventListener("load", () => {
         ytListen();
-        applyTuning();
-    }, 800);
-});
+        setTimeout(() => {
+            ytListen();
+            applyTuning();
+        }, 800);
+    });
+}
+
+watchFrame(ytFrame);
 
 document.getElementById("add-form").onsubmit = async e => {
     e.preventDefault();

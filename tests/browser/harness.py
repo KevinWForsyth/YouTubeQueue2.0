@@ -1,6 +1,7 @@
 # Loads the add-on in Chromium against a stand-in YouTube
 # Needs Python Playwright with Chromium
 import json
+import os
 import shutil
 import tempfile
 from contextlib import contextmanager
@@ -126,7 +127,9 @@ def extension():
         Path(copy, "manifest.json").write_text(json.dumps(manifest))
         with sync_playwright() as p:
             context = p.chromium.launch_persistent_context(
-                profile, channel="chromium", headless=True, accept_downloads=True,
+                profile, channel="chromium", headless=not os.environ.get("YTQ_HEADED"), accept_downloads=True,
+                # A real screen lets the mini window take real sizes
+                no_viewport=bool(os.environ.get("YTQ_HEADED")),
                 args=[f"--disable-extensions-except={copy}", f"--load-extension={copy}"])
             context.route("https://www.youtube.com/**", route)
             context.route("https://i.ytimg.com/**", lambda r: r.fulfill(
